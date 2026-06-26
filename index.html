@@ -210,6 +210,47 @@ td.tot b{color:#fff;font-size:14px}
 #baremeBox input{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:6px 8px;font-size:13px}
 .name.clk{cursor:pointer} .name.clk:hover{color:var(--accent2);text-decoration:underline}
 
+/* ----- Barre de filtres objectifs ----- */
+.objf{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.objf label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.objf select{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:9px;
+  padding:9px 11px;font-size:13px;min-width:172px;cursor:pointer}
+.objf select:focus{outline:none;border-color:var(--accent2)}
+.objf .grow{flex:1}
+.objpill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:7px;
+  background:rgba(255,61,61,.14);color:var(--accent2);margin-left:6px}
+/* progression / écart */
+.prog{font-weight:700;font-variant-numeric:tabular-nums}
+.prog.up{color:var(--up)} .prog.down{color:var(--down)} .prog.flat{color:var(--muted)}
+.prog small{display:block;font-weight:600;font-size:10.5px;color:var(--muted)}
+.sugg{font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums}
+.sugg small{display:block;font-weight:600;font-size:10.5px;color:var(--muted2)}
+.apply1{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--accent2);
+  border-radius:7px;padding:3px 8px;font-size:12px;font-weight:700}
+.apply1:hover{border-color:var(--accent2)}
+input.cellL{width:78px}
+/* ----- Organigramme ----- */
+.org{padding:14px 4px 6px}
+.org-top{display:flex;justify-content:center}
+.org-manager{background:var(--accentGrad);color:#fff;border-radius:15px;padding:13px 26px;text-align:center;
+  box-shadow:var(--shadow);min-width:190px}
+.org-manager b{font-size:16px;display:block} .org-manager span{font-size:11.5px;opacity:.88}
+.org-manager input{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:7px;
+  padding:3px 8px;font-size:14px;font-weight:700;text-align:center;width:170px;margin-bottom:3px}
+.org-stem{width:2px;height:20px;background:var(--line);margin:0 auto}
+.org-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;position:relative;padding-top:20px}
+.org-row.multi::before{content:"";position:absolute;top:0;left:12%;right:12%;height:2px;background:var(--line)}
+.org-card{position:relative;background:var(--card2);border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px 12px;min-width:158px;text-align:center}
+.org-card::before{content:"";position:absolute;top:-20px;left:50%;width:2px;height:20px;background:var(--line)}
+.org-card .nm{font-weight:700;margin-bottom:6px;font-size:13.5px}
+.org-card .meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-top:9px}
+.org-card .meta b{display:block;color:var(--txt);font-size:14px;font-variant-numeric:tabular-nums}
+.org-card.warn{border-color:rgba(255,107,107,.4)}
+.org-card.win{border-color:rgba(58,210,159,.45)}
+.evolcell{font-variant-numeric:tabular-nums}
+.evolcell.best{color:var(--up);font-weight:700} .evolcell.low{color:var(--down)}
+
 /* ===================== Modal fiche ===================== */
 .modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px}
 .modal-bg{position:absolute;inset:0;background:rgba(6,4,5,.66);backdrop-filter:blur(3px)}
@@ -331,18 +372,68 @@ td.tot b{color:#fff;font-size:14px}
   </section>
 
   <section class="view" id="view-objectifs">
+
+    <!-- Barre de filtres -->
     <div class="card">
-      <div class="sec-head"><div><h2>Objectifs &amp; % de réalisation</h2>
-        <p class="hint">Saisis l'objectif d'abonnements par commercial. Le réalisé et le % se calculent tout seuls sur la période.</p></div></div>
-      <div style="overflow-x:auto"><table id="objTable"></table></div>
+      <div class="objf">
+        <label>Vue
+          <select id="objMode">
+            <option value="def">🎯 Définir les objectifs</option>
+            <option value="suivi">📈 Suivi de l'équipe</option>
+          </select>
+        </label>
+        <label>Mois de référence
+          <select id="objMonth"></select>
+        </label>
+        <label>Commercial
+          <select id="objCom"><option value="">Toute l'équipe</option></select>
+        </label>
+        <label>Indicateur
+          <select id="objMetric">
+            <option value="obj">Objectif</option>
+            <option value="real">Réalisé</option>
+            <option value="pct">% réalisation</option>
+            <option value="ecart">Écart (réalisé − objectif)</option>
+          </select>
+        </label>
+        <span class="grow"></span>
+      </div>
+      <p class="hint" id="objCtx" style="margin:12px 0 0"></p>
     </div>
-    <div class="card">
-      <div class="sec-head"><div><h2>Primes</h2>
-        <p class="hint">Barème éditable (section ⚙️). Les primes auto sont calculées ; les colonnes éditables (transferts, changements, CA goodies, temps %) se saisissent à la main.</p></div>
-        <button class="btn ghost" id="btnBareme">⚙️ Barème</button></div>
-      <div id="baremeBox" style="display:none"></div>
-      <div style="overflow-x:auto"><table id="primesTable"></table></div>
+
+    <!-- ===== DÉFINITION ===== -->
+    <div id="objDef">
+      <div class="card">
+        <div class="sec-head">
+          <div><h2>Définir les objectifs — <span class="objpill" id="defNextLabel">—</span></h2>
+          <p class="hint">Méthode : <b>objectif N-1 du mois suivant − 10 %</b>, auquel on ajoute la <b>progression du mois de référence</b> vs le même mois l'an dernier. L'objectif N-1 se saisit une fois (puis il est mémorisé) ; l'objectif retenu est éditable et sert au calcul des primes du mois.</p></div>
+          <button class="btn ghost" id="btnApplyAll">↡ Appliquer les suggérés</button>
+        </div>
+        <div style="overflow-x:auto"><table id="objDefTable"></table></div>
+      </div>
     </div>
+
+    <!-- ===== SUIVI ===== -->
+    <div id="objSuivi" style="display:none">
+      <div class="card">
+        <div class="sec-head"><div><h2>Organigramme de l'équipe — <span class="objpill" id="orgMonthLabel">—</span></h2>
+          <p class="hint">Chaque commercial avec son objectif, son réalisé et son % du mois. Le manager peut renommer l'encart du haut.</p></div></div>
+        <div class="org" id="orgChart"></div>
+      </div>
+      <div class="card">
+        <div class="sec-head"><div><h2>Évolution mois par mois — <span class="objpill" id="evolMetricLabel">—</span></h2>
+          <p class="hint">Indicateur sélectionné par commercial sur les derniers mois. La meilleure valeur de chaque mois est mise en avant.</p></div></div>
+        <div style="overflow-x:auto"><table id="evolTable"></table></div>
+      </div>
+      <div class="card">
+        <div class="sec-head"><div><h2>Primes</h2>
+          <p class="hint">Barème éditable (section ⚙️). Les primes auto sont calculées à partir de l'objectif retenu du mois ; les colonnes éditables (transferts, changements, CA goodies, temps %) se saisissent à la main.</p></div>
+          <button class="btn ghost" id="btnBareme">⚙️ Barème</button></div>
+        <div id="baremeBox" style="display:none"></div>
+        <div style="overflow-x:auto"><table id="primesTable"></table></div>
+      </div>
+    </div>
+
   </section>
 
   <!-- Fiche individuelle (modal) -->
@@ -639,10 +730,11 @@ function weekRangeLabel(key){ // "Semaine 23 · du lundi 1 juin au dimanche 7 ju
 
 /* ---------- état ---------- */
 const DEFAULT_PRIMES = ()=>({ palier:200, plusHaut:50, qualitative:100, changement:5, goodies:50, goodiesBonus:50, transfert:20, google:100, mystere:100, objCA:3700, mystereOk:false });
-const EMPTY_STORE = ()=>({ventes:[],resiliations:[],clients:[],leads:[],aggregats:[],bilanDoc:{},objectifs:{},primeSettings:DEFAULT_PRIMES(),primeInputs:{}});
+const EMPTY_STORE = ()=>({ventes:[],resiliations:[],clients:[],leads:[],aggregats:[],bilanDoc:{},objectifs:{},objectifsMois:{},managerName:"",primeSettings:DEFAULT_PRIMES(),primeInputs:{}});
 let STORE = EMPTY_STORE();
 const migrateStore = ()=>{ ["ventes","resiliations","clients","leads","aggregats"].forEach(k=>{ if(!STORE[k]) STORE[k]=[]; });
   if(!STORE.bilanDoc) STORE.bilanDoc={}; if(!STORE.objectifs) STORE.objectifs={};
+  if(!STORE.objectifsMois) STORE.objectifsMois={}; if(STORE.managerName==null) STORE.managerName="";
   if(!STORE.primeInputs) STORE.primeInputs={};
   STORE.primeSettings = Object.assign(DEFAULT_PRIMES(), STORE.primeSettings||{}); };
 let GRAN = "week", PERIOD = null, BRIEF = "week";
@@ -1163,18 +1255,51 @@ function teamCommercials(gran,key){
 }
 function pctCls(p){ return p>=100?"good":p>=80?"mid":"bad"; }
 function periodInputs(){ const k=GRAN+":"+PERIOD; return STORE.primeInputs[k] || (STORE.primeInputs[k]={_team:{}}); }
+const isRealCom = n => n && n!=="Non assignés" && n!=="—" && n!=="Équipe";
+/* mois (YYYY-MM) correspondant à une période, quelle que soit la granularité */
+function monthOf(gran,key){
+  if(!key) return null;
+  if(gran==="month") return key;
+  if(gran==="year")  return null;
+  const [y,w]=key.split("-W").map(Number); const mon=mondayOfISOWeek(y,w);
+  return `${mon.getUTCFullYear()}-${String(mon.getUTCMonth()+1).padStart(2,"0")}`;
+}
+/* objectif d'un commercial pour un mois : objectif mensuel mémorisé, repli sur l'objectif global */
+function objFor(name, monthKey){
+  const mm = monthKey && STORE.objectifsMois[monthKey];
+  if(mm && mm[name]!=null && mm[name]!=="") return +mm[name]||0;
+  return +STORE.objectifs[name]||0;
+}
+function setObjMonth(monthKey, name, val){
+  if(!STORE.objectifsMois[monthKey]) STORE.objectifsMois[monthKey]={};
+  if(val) STORE.objectifsMois[monthKey][name]=val; else delete STORE.objectifsMois[monthKey][name];
+}
+/* roster équipe : noms vus en ventes sur les mois récents + ceux ayant un objectif */
+function objRoster(...monthKeys){
+  const set=new Set();
+  monthKeys.forEach(mk=>{
+    if(!mk) return;
+    byCommercial("month",mk).forEach(c=>{ if(isRealCom(c.commercial)) set.add(c.commercial); });
+    Object.keys(STORE.objectifsMois[mk]||{}).forEach(n=>{ if(isRealCom(n)) set.add(n); });
+  });
+  Object.keys(STORE.objectifs).forEach(n=>{ if(isRealCom(n)) set.add(n); });
+  return [...set].sort((a,b)=>a.localeCompare(b,"fr"));
+}
+function realFor(name, monthKey){ const c=byCommercial("month",monthKey).find(x=>x.commercial===name); return c?c.ventesCDI:0; }
 function computePrimes(gran,key){
   const S=STORE.primeSettings, inp=STORE.primeInputs[gran+":"+key]||{_team:{}};
+  const mk=monthOf(gran,key);
   let com=teamCommercials(gran,key);
-  // inclut aussi les commerciaux avec objectif mais sans vente
-  Object.keys(STORE.objectifs).forEach(n=>{ if(n&&!com.find(c=>c.commercial===n)) com.push({commercial:n,ventesCDI:0,quality:0,club:0,web:0}); });
+  // inclut aussi les commerciaux avec objectif (mensuel ou global) mais sans vente
+  const withObj=new Set([...Object.keys(STORE.objectifs), ...Object.keys(mk&&STORE.objectifsMois[mk]||{})]);
+  withObj.forEach(n=>{ if(n&&!com.find(c=>c.commercial===n)) com.push({commercial:n,ventesCDI:0,quality:0,club:0,web:0}); });
   const teamCA = com.reduce((s,c)=>s+(+(inp[c.commercial]?.caGoodies||0)),0);
   const goodiesOk = teamCA>=(+S.objCA||0);
   // meilleur % objectif
   let bestPct=-1,bestName=null;
-  com.forEach(c=>{ const o=+STORE.objectifs[c.commercial]||0; const p=o?c.ventesCDI/o*100:0; if(p>bestPct){bestPct=p;bestName=c.commercial;} });
+  com.forEach(c=>{ const o=objFor(c.commercial,mk); const p=o?c.ventesCDI/o*100:0; if(p>bestPct){bestPct=p;bestName=c.commercial;} });
   return com.map(c=>{
-    const o=+STORE.objectifs[c.commercial]||0, pct=o?c.ventesCDI/o*100:0;
+    const o=objFor(c.commercial,mk), pct=o?c.ventesCDI/o*100:0;
     const ci=inp[c.commercial]||{}, temps=ci.temps!=null?+ci.temps:100;
     const tiers=(pct>=100)+(pct>=120)+(pct>=140);
     const primeAbos=tiers*(+S.palier);
@@ -1193,26 +1318,151 @@ function computePrimes(gran,key){
       primeAbos, primeQual, bonus:plusHaut+primeGoodies+primeGoogle+primeMystere, primeChgt, primeTransf, total};
   });
 }
-function renderObjectifs(){
-  const com=teamCommercials(GRAN,PERIOD);
-  Object.keys(STORE.objectifs).forEach(n=>{ if(n&&!com.find(c=>c.commercial===n)) com.push({commercial:n,ventesCDI:0,quality:0}); });
-  // --- table objectifs ---
-  let oh=`<thead><tr><th>Commercial</th><th class="num">Objectif abos</th><th class="num">Réalisé</th><th class="num">% réalisation</th></tr></thead><tbody>`;
-  if(!com.length) oh+=`<tr><td colspan="4" class="hint" style="padding:18px">Aucun commercial sur la période.</td></tr>`;
-  let tObj=0,tReal=0;
-  com.forEach(c=>{ const o=+STORE.objectifs[c.commercial]||0, pct=o?Math.round(c.ventesCDI/o*100):0; tObj+=o; tReal+=c.ventesCDI;
-    oh+=`<tr><td class="name">${c.commercial}</td>
-      <td class="num"><input class="cell objIn" data-com="${enc(c.commercial)}" type="number" min="0" value="${o||""}" placeholder="—"></td>
-      <td class="num">${nf(c.ventesCDI)}</td>
-      <td class="num">${o?`<span class="pctcell ${pctCls(pct)}">${pct} %</span>`:'<span class="hint">—</span>'}</td></tr>`; });
-  const tp=tObj?Math.round(tReal/tObj*100):0;
-  oh+=`<tr class="total"><td class="tot"><b>ÉQUIPE</b></td><td class="num tot"><b>${nf(tObj)}</b></td><td class="num tot"><b>${nf(tReal)}</b></td><td class="num">${tObj?`<span class="pctcell ${pctCls(tp)}">${tp} %</span>`:'—'}</td></tr>`;
-  oh+="</tbody>";
-  $("#objTable").innerHTML=oh;
-  $("#objTable").querySelectorAll(".objIn").forEach(i=>i.onchange=e=>{
-    const n=dec(e.target.dataset.com), v=+e.target.value||0;
-    if(v) STORE.objectifs[n]=v; else delete STORE.objectifs[n]; save(); renderObjectifs();
+/* mois calendaire précédent (≠ prevKey qui compare d'année en année) */
+function prevCalMonth(key){ let[y,mo]=key.split("-").map(Number); mo--; if(mo<1){mo=12;y--;} return `${y}-${String(mo).padStart(2,"0")}`; }
+let OBJ={mode:"def",month:null,com:"",metric:"obj"};
+function objMonths(){ return availableKeys("month"); }
+/* lignes du tableau de définition pour un mois de référence m */
+function defRows(m){
+  const next=m?nextMonthKey(m):null;
+  const prevRef=m?prevKey("month",m):null;       // même mois, année précédente
+  const nextN1=next?prevKey("month",next):null;  // mois suivant, année précédente (objectif N-1)
+  const roster=objRoster(...[m,prevRef,next,nextN1].filter(Boolean));
+  const rows=roster.map(n=>{
+    const real=realFor(n,m), realN1=prevRef?realFor(n,prevRef):0;
+    const dAbo=real-realN1;
+    const dPct=realN1>0?((real-realN1)/realN1*100):(real>0?null:0); // null = "nouveau"
+    const objN1=nextN1?(+(STORE.objectifsMois[nextN1]?.[n])||0):0;
+    const base=objN1*0.9;                           // −10 %
+    const suggA=Math.max(0,Math.round(base+dAbo));  // progression en abos
+    const suggP=dPct==null?suggA:Math.max(0,Math.round(base*(1+dPct/100))); // progression en %
+    const retenu=next?(+(STORE.objectifsMois[next]?.[n])||0):0;
+    return {n,real,realN1,dAbo,dPct,objN1,base,suggA,suggP,retenu};
   });
+  return {next,prevRef,nextN1,rows};
+}
+function syncObjControls(){
+  const months=objMonths();
+  if(!OBJ.month || !months.includes(OBJ.month)) OBJ.month = months[0] || null;
+  const ms=$("#objMonth");
+  if(ms){ ms.innerHTML="";
+    if(!months.length){ const o=el("option"); o.value=""; o.textContent="—"; ms.appendChild(o); }
+    months.forEach(k=>{ const o=el("option"); o.value=k; o.textContent=periodLabel("month",k); if(k===OBJ.month)o.selected=true; ms.appendChild(o); });
+  }
+  const next=OBJ.month?nextMonthKey(OBJ.month):null;
+  const rosterKeys=[OBJ.month, OBJ.month&&prevKey("month",OBJ.month), next, next&&prevKey("month",next)].filter(Boolean);
+  const roster=objRoster(...rosterKeys);
+  if(OBJ.com && !roster.includes(OBJ.com)) OBJ.com="";
+  const cs=$("#objCom");
+  if(cs){ cs.innerHTML='<option value="">Toute l\'équipe</option>';
+    roster.forEach(n=>{ const o=el("option"); o.value=n; o.textContent=n; if(n===OBJ.com)o.selected=true; cs.appendChild(o); }); }
+  if($("#objMode")) $("#objMode").value=OBJ.mode;
+  if($("#objMetric")) $("#objMetric").value=OBJ.metric;
+  if($("#objDef")) $("#objDef").style.display = OBJ.mode==="def"?"block":"none";
+  if($("#objSuivi")) $("#objSuivi").style.display = OBJ.mode==="suivi"?"block":"none";
+}
+function renderObjDef(){
+  const m=OBJ.month, {next,prevRef,nextN1,rows}=defRows(m);
+  $("#defNextLabel").textContent = next?periodLabel("month",next):"—";
+  let list = OBJ.com? rows.filter(r=>r.n===OBJ.com) : rows;
+  let h=`<thead><tr>
+    <th>Commercial</th>
+    <th class="num">Réalisé<br><small>${m?periodLabel("month",m):"—"}</small></th>
+    <th class="num">Réalisé N-1<br><small>${prevRef?periodLabel("month",prevRef):"—"}</small></th>
+    <th class="num">Progression<br><small>vs N-1</small></th>
+    <th class="num">Obj. N-1<br><small>${next?periodLabel("month",next):"—"} (an dernier)</small></th>
+    <th class="num">Objectif suggéré<br><small>N-1 −10 % + prog.</small></th>
+    <th class="num">Objectif retenu<br><small>${next?periodLabel("month",next):"—"}</small></th>
+  </tr></thead><tbody>`;
+  if(!list.length) h+=`<tr><td colspan="7" class="hint" style="padding:18px">Aucun commercial. Importez des ventes, ou saisissez un objectif N-1 pour démarrer.</td></tr>`;
+  let tReal=0,tRealN1=0,tSugg=0,tRet=0;
+  list.forEach(r=>{
+    tReal+=r.real; tRealN1+=r.realN1; tSugg+=r.suggA; tRet+=r.retenu;
+    const dCls=r.dAbo>0?"up":r.dAbo<0?"down":"flat";
+    const dPctTxt=r.dPct==null?"nouveau":(r.dPct>=0?"+":"")+Math.round(r.dPct)+" %";
+    h+=`<tr>
+      <td class="name clk" data-fiche="${enc(r.n)}">${r.n}</td>
+      <td class="num">${nf(r.real)}</td>
+      <td class="num">${nf(r.realN1)}</td>
+      <td class="num"><span class="prog ${dCls}">${r.dAbo>=0?"+":""}${nf(r.dAbo)} abo<small>${dPctTxt}</small></span></td>
+      <td class="num"><input class="cell cellL objN1In" data-com="${enc(r.n)}" type="number" min="0" value="${r.objN1||""}" placeholder="—"></td>
+      <td class="num"><span class="sugg">${nf(r.suggA)}<small>% : ${nf(r.suggP)}</small></span> <button class="apply1" data-com="${enc(r.n)}" data-v="${r.suggA}" title="Reporter dans l'objectif retenu">→</button></td>
+      <td class="num"><input class="cell cellL objRetIn" data-com="${enc(r.n)}" type="number" min="0" value="${r.retenu||""}" placeholder="—"></td>
+    </tr>`;
+  });
+  const tProg=tReal-tRealN1;
+  h+=`<tr class="total"><td class="tot"><b>ÉQUIPE</b></td>
+    <td class="num tot"><b>${nf(tReal)}</b></td>
+    <td class="num tot"><b>${nf(tRealN1)}</b></td>
+    <td class="num"><span class="prog ${tProg>0?'up':tProg<0?'down':'flat'}">${tProg>=0?"+":""}${nf(tProg)} abo</span></td>
+    <td class="num">—</td>
+    <td class="num tot"><b>${nf(tSugg)}</b></td>
+    <td class="num tot"><b>${nf(tRet)}</b></td></tr></tbody>`;
+  const T=$("#objDefTable"); T.innerHTML=h;
+  T.querySelectorAll(".objN1In").forEach(i=>i.onchange=e=>{ if(!nextN1)return; setObjMonth(nextN1,dec(e.target.dataset.com),+e.target.value||0); save(); renderObjectifs(); });
+  T.querySelectorAll(".objRetIn").forEach(i=>i.onchange=e=>{ if(!next)return; setObjMonth(next,dec(e.target.dataset.com),+e.target.value||0); save(); renderObjectifs(); });
+  T.querySelectorAll(".apply1").forEach(b=>b.onclick=()=>{ if(!next)return; setObjMonth(next,dec(b.dataset.com),+b.dataset.v||0); save(); renderObjectifs(); });
+  T.querySelectorAll("[data-fiche]").forEach(x=>x.onclick=()=>openFiche(dec(x.dataset.fiche)));
+}
+function renderObjSuivi(){
+  const m=OBJ.month;
+  $("#orgMonthLabel").textContent = m?periodLabel("month",m):"—";
+  let roster=objRoster(...[m, m&&prevKey("month",m)].filter(Boolean));
+  if(OBJ.com) roster=roster.filter(n=>n===OBJ.com);
+  const mgr=STORE.managerName||"";
+  let cards=roster.map(n=>{
+    const o=objFor(n,m), real=realFor(n,m), p=o?Math.round(real/o*100):0;
+    const cls=o?(p>=100?"win":p<80?"warn":""):"";
+    return `<div class="org-card ${cls}">
+      <div class="nm">${n}</div>${svgGauge(o?Math.min(100,p):0)}
+      <div class="meta"><span>Obj<b>${o?nf(o):"—"}</b></span><span>Réal<b>${nf(real)}</b></span><span>%<b>${o?p+" %":"—"}</b></span></div>
+    </div>`;
+  }).join("");
+  if(!roster.length) cards=`<p class="hint" style="text-align:center;padding:18px;width:100%">Aucun commercial pour ce mois.</p>`;
+  $("#orgChart").innerHTML=`
+    <div class="org-top"><div class="org-manager">
+      <input id="mgrName" value="${enc(mgr)}" placeholder="Nom du manager">
+      <span>Équipe commerciale · ${m?periodLabel("month",m):"—"}</span>
+    </div></div>
+    <div class="org-stem"></div>
+    <div class="org-row ${roster.length>1?'multi':''}">${cards}</div>`;
+  const mi=$("#mgrName"); if(mi) mi.onchange=e=>{ STORE.managerName=e.target.value.trim(); save(); };
+  $("#orgChart").querySelectorAll(".org-card .nm").forEach(()=>{});
+  renderEvol();
+}
+function renderEvol(){
+  const metric=OBJ.metric;
+  const labels={obj:"Objectif",real:"Réalisé",pct:"% réalisation",ecart:"Écart (réel − obj)"};
+  $("#evolMetricLabel").textContent=labels[metric]||"";
+  const m=OBJ.month; const months=[];
+  if(m){ let k=m; for(let i=0;i<6;i++){ months.unshift(k); k=prevCalMonth(k); } }
+  let roster=objRoster(...months);
+  if(OBJ.com) roster=roster.filter(n=>n===OBJ.com);
+  const val=(n,mk)=>{ const o=objFor(n,mk), r=realFor(n,mk);
+    if(metric==="obj")return o||null; if(metric==="real")return r;
+    if(metric==="pct")return o?Math.round(r/o*100):null; return (o||r)?(r-o):null; };
+  const fmt=v=>{ if(v==null)return '<span class="hint">—</span>'; if(metric==="pct")return v+" %"; if(metric==="ecart")return (v>=0?"+":"")+nf(v); return nf(v); };
+  let h=`<thead><tr><th>Commercial</th>${months.map(k=>`<th class="num">${MONTHS[+k.split("-")[1]-1].slice(0,3)}<br><small>${k.split("-")[0]}</small></th>`).join("")}</tr></thead><tbody>`;
+  if(!roster.length) h+=`<tr><td colspan="${months.length+1}" class="hint" style="padding:18px">Aucune donnée sur la période.</td></tr>`;
+  const best=months.map(mk=>Math.max(-Infinity,...roster.map(n=>{const v=val(n,mk);return v==null?-Infinity:v;})));
+  roster.forEach(n=>{
+    h+=`<tr><td class="name clk" data-fiche="${enc(n)}">${n}</td>`;
+    months.forEach((mk,i)=>{ const v=val(n,mk);
+      const cls=(v!=null&&v===best[i]&&isFinite(best[i])&&roster.length>1)?"best":(metric==="pct"&&v!=null&&v<80?"low":"");
+      h+=`<td class="num evolcell ${cls}">${fmt(v)}</td>`; });
+    h+="</tr>";
+  });
+  h+="</tbody>";
+  const T=$("#evolTable"); T.innerHTML=h;
+  T.querySelectorAll("[data-fiche]").forEach(x=>x.onclick=()=>openFiche(dec(x.dataset.fiche)));
+}
+function renderObjectifs(){
+  syncObjControls();
+  const m=OBJ.month, next=m?nextMonthKey(m):null;
+  $("#objCtx").innerHTML = m
+    ? `Mois de référence : <b>${periodLabel("month",m)}</b> · objectifs en cours de définition pour <b>${periodLabel("month",next)}</b>${OBJ.com?` · commercial : <b>${OBJ.com}</b>`:" · toute l'équipe"}.`
+    : `Importez des ventes pour activer la définition des objectifs.`;
+  if(OBJ.mode==="def") renderObjDef(); else renderObjSuivi();
   // --- barème ---
   renderBareme();
   // --- table primes ---
@@ -1285,7 +1535,7 @@ function openFiche(name){
   const series=keys.map(k=>{ const c=byCommercial(GRAN,k).find(x=>x.commercial===name); return c?c.ventesCDI:0; });
   const labs=keys.map(k=> GRAN==="week"?("S"+k.split("-W")[1]): GRAN==="month"?MONTHS[+k.split("-")[1]-1].slice(0,3):k);
   const c=byCommercial(GRAN,PERIOD).find(x=>x.commercial===name)||{ventesCDI:0,club:0,web:0,clubPrem:0,quality:0,essais:0};
-  const obj=+STORE.objectifs[name]||0, pctO=obj?Math.round(c.ventesCDI/obj*100):0;
+  const obj=objFor(name,monthOf(GRAN,PERIOD)), pctO=obj?Math.round(c.ventesCDI/obj*100):0;
   const pr=computePrimes(GRAN,PERIOD).find(x=>x.com===name);
   const ini=name.trim().slice(0,2).toUpperCase();
   $("#ficheCard").innerHTML=`<button class="fiche-close" aria-label="Fermer">×</button>
@@ -1307,6 +1557,12 @@ function openFiche(name){
 }
 function closeFiche(){ $("#ficheModal").style.display="none"; }
 $("#btnBareme").onclick=()=>{ const b=$("#baremeBox"); b.style.display=b.style.display==="none"?"grid":"none"; renderObjectifs(); };
+$("#objMode").onchange=e=>{ OBJ.mode=e.target.value; renderObjectifs(); };
+$("#objMonth").onchange=e=>{ OBJ.month=e.target.value; renderObjectifs(); };
+$("#objCom").onchange=e=>{ OBJ.com=e.target.value; renderObjectifs(); };
+$("#objMetric").onchange=e=>{ OBJ.metric=e.target.value; renderObjectifs(); };
+$("#btnApplyAll").onclick=()=>{ const {next,rows}=defRows(OBJ.month); if(!next)return;
+  rows.forEach(r=>setObjMonth(next,r.n,r.suggA)); save(); renderObjectifs(); };
 $("#ficheModal").querySelector(".modal-bg").onclick=closeFiche;
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeFiche(); });
 function persistBilan(){
@@ -1458,6 +1714,19 @@ function loadDemo(){
     }
     day.setDate(day.getDate()+7);
   }
+  // historique N-1 (mai→juillet 2025) pour activer la comparaison année sur année
+  [[2025,5,14],[2025,6,17],[2025,7,13]].forEach(([y,mo,cnt],idx)=>{
+    for(let i=0;i<cnt;i++){
+      const dd=new Date(y,mo-1,1+(i%26));
+      const c=coms[(i+idx)%coms.length], web=i%6===0;
+      STORE.ventes.push({date:mk(y,mo,dd.getDate()),_p:periodKeys(dd),commercial:c,cdi:i%8!==0,cdd:i%8===0,
+        web,club:!web,premium:formules[i%formules.length]!=="Essentiel"&&!web,formule:formules[i%formules.length],client:`N1 ${y}-${mo}-${i}`});
+    }
+    // objectifs N-1 mémorisés pour ces mois (servent de base "objectif N-1 du mois suivant")
+    const key=`${y}-${String(mo).padStart(2,"0")}`;
+    STORE.objectifsMois[key]={};
+    coms.forEach((c,j)=>{ STORE.objectifsMois[key][c]=10+((j+idx)%4)*3; });
+  });
   save();
 }
 
